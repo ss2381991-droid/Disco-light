@@ -1,0 +1,37 @@
+# dependencies and web build
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# environment and signing secrets
+.env*
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.mobileprovision
+
+# Android build caches and synced web assets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+
+# iOS build caches and synced web assets
+ios/App/build/
+ios/App/Pods/
+ios/App/output/
+ios/DerivedData/
+ios/App/App/public/
+ios/capacitor-cordova-ios-plugins/
+xcuserdata/
+
+# editors
+.idea/
+.vscode/

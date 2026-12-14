@@ -1,0 +1,22 @@
+{
+  "appId": "com.pulsetorch.app",
+  "appName": "PulseTorch",
+  "webDir": "dist",
+  "backgroundColor": "#06060b",
+  "android": {
+    "backgroundColor": "#06060b"
+  },
+  "ios": {
+    "backgroundColor": "#06060b"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#06060b"
+    }
+  }
+}

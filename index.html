@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#06060b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Disco light, blinking rear torch and pure-screen TV cast">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PulseTorch">
+  <title>PulseTorch</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./src/styles/app.css">
+</head>
+<body>
+  <div id="screenLight" class="screen-light" aria-hidden="true"></div>
+
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="icon icon-brand" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>
+        <span>PulseTorch</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="awakeBadge" class="badge" role="status">Stay-On Off</span>
+        <button id="headerCastBtn" class="icon-btn" type="button" aria-label="Cast to TV">
+          <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/><path d="M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4M3 20h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <button id="powerBtn" class="power" type="button" aria-pressed="false">
+          <svg class="icon icon-power" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+          <span id="powerLabel">OFF</span>
+        </button>
+        <p class="warning" role="note">
+          <strong>Photosensitivity warning:</strong> flashing lights can trigger seizures in people with
+          photosensitive epilepsy. Do not use near anyone who is sensitive, and stop at once if anyone feels unwell.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Light outputs</h2>
+
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title">Rear Torch LED</span>
+            <span id="torchBadge" class="badge">Checking…</span>
+          </span>
+          <input id="torchToggle" class="switch" type="checkbox" role="switch" checked>
+        </label>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label for="brightness">Native Torch Brightness</label>
+            <output id="brightnessOut">100%</output>
+          </div>
+          <input id="brightness" type="range" min="20" max="100" step="5" value="100">
+          <p id="brightnessNote" class="hint">iOS and Android 13+. Older Android stays at full brightness.</p>
+        </div>
+
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title">Front Screen</span>
+            <span class="hint">Disco colours on this display</span>
+          </span>
+          <input id="screenToggle" class="switch" type="checkbox" role="switch" checked>
+        </label>
+
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title">Prevent Phone Auto-Lock</span>
+            <span class="hint">Always on while the screen light, Blackout or TV Stage runs</span>
+          </span>
+          <input id="lockToggle" class="switch" type="checkbox" role="switch">
+        </label>
+
+        <div class="btn-grid">
+          <button id="fullscreenBtn" class="btn" type="button">Fullscreen Light</button>
+          <button id="blackoutBtn" class="btn" type="button">Blackout Screen (Keep Torch On)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Lighting mode</h2>
+        <div id="modeGrid" class="pill-grid">
+          <button class="pill" type="button" data-mode="disco" aria-pressed="true">Disco Party</button>
+          <button class="pill" type="button" data-mode="strobe" aria-pressed="false">Strobe</button>
+          <button class="pill" type="button" data-mode="rainbow" aria-pressed="false">Rainbow Wave</button>
+          <button class="pill" type="button" data-mode="siren" aria-pressed="false">Club Siren</button>
+          <button class="pill" type="button" data-mode="sos" aria-pressed="false">SOS Morse</button>
+          <button class="pill" type="button" data-mode="music" aria-pressed="false">Music Sync</button>
+        </div>
+
+        <div id="strobeOptions" class="options hidden">
+          <label class="color-field">Strobe colour
+            <input id="colorPicker" type="color" value="#ff2bd6">
+          </label>
+          <div id="swatches" class="swatches">
+            <button type="button" class="swatch" data-color="#ffffff" aria-label="White" style="--c:#ffffff"></button>
+            <button type="button" class="swatch" data-color="#ff1f3d" aria-label="Red" style="--c:#ff1f3d"></button>
+            <button type="button" class="swatch" data-color="#ff8a00" aria-label="Orange" style="--c:#ff8a00"></button>
+            <button type="button" class="swatch" data-color="#39ff14" aria-label="Green" style="--c:#39ff14"></button>
+            <button type="button" class="swatch" data-color="#22e6ff" aria-label="Cyan" style="--c:#22e6ff"></button>
+            <button type="button" class="swatch" data-color="#2f5bff" aria-label="Blue" style="--c:#2f5bff"></button>
+            <button type="button" class="swatch" data-color="#ff2bd6" aria-label="Magenta" style="--c:#ff2bd6"></button>
+          </div>
+        </div>
+
+        <div id="musicOptions" class="options hidden">
+          <div class="slider-head">
+            <label for="sensitivity">Mic sensitivity</label>
+            <output id="sensitivityOut">60%</output>
+          </div>
+          <input id="sensitivity" type="range" min="15" max="95" step="5" value="60">
+          <div class="meter" aria-label="Live audio level"><div id="meterFill" class="meter-fill"></div></div>
+          <p id="micMessage" class="notice hidden" role="alert"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Speed</h2>
+        <div class="slider-head">
+          <label for="speed">Flash rate</label>
+          <output id="speedOut">1.5 Hz · 90 BPM</output>
+        </div>
+        <input id="speed" type="range" min="0.5" max="12" step="0.5" value="1.5">
+        <div id="presets" class="preset-row">
+          <button class="pill" type="button" data-hz="1.5" aria-pressed="true">Chill</button>
+          <button class="pill" type="button" data-hz="4" aria-pressed="false">Groove</button>
+          <button class="pill" type="button" data-hz="7.5" aria-pressed="false">Club</button>
+          <button class="pill" type="button" data-hz="11" aria-pressed="false">Rave</button>
+        </div>
+        <button id="tapBtn" class="btn btn-wide" type="button">Tap Tempo</button>
+      </section>
+
+      <section class="card cast-card">
+        <div class="card-head">
+          <h2>Cast to TV (Pure Full Screen)</h2>
+          <span class="badge cast-status" role="status">Idle</span>
+        </div>
+        <p class="hint">Sends only the light show to your TV: no buttons, no text, no phone screen.</p>
+        <button id="openCastBtn" class="btn btn-primary btn-wide" type="button">Open Cast Studio</button>
+      </section>
+    </main>
+  </div>
+
+  <div id="castModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="castTitle">
+    <div class="sheet">
+      <div class="card-head">
+        <h2 id="castTitle">Cast Studio</h2>
+        <span class="badge cast-status" role="status">Idle</span>
+        <button id="closeCastBtn" class="icon-btn" type="button" aria-label="Close Cast Studio">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <canvas id="tvPreview" class="tv-preview" width="640" height="360"></canvas>
+
+      <div id="styleGrid" class="pill-grid two">
+        <button class="pill" type="button" data-style="flood" aria-pressed="true">Full Flood</button>
+        <button class="pill" type="button" data-style="pulse" aria-pressed="false">Club Pulse</button>
+        <button class="pill" type="button" data-style="beams" aria-pressed="false">Disco Beams</button>
+        <button class="pill" type="button" data-style="laser" aria-pressed="false">Laser Grid</button>
+      </div>
+
+      <p id="castNotice" class="notice hidden" role="alert"></p>
+
+      <button id="directCastBtn" class="btn btn-wide" type="button">Direct Wireless Cast</button>
+      <button id="stageBtn" class="btn btn-primary btn-wide" type="button">Launch Clean TV Stage</button>
+      <p class="hint">Mirror your phone to the TV, then launch. Triple-tap to exit.</p>
+      <label class="row">
+        <span class="row-text"><span class="row-title">Lock landscape on TV Stage</span></span>
+        <input id="landscapeToggle" class="switch" type="checkbox" role="switch" checked>
+      </label>
+      <button id="popoutBtn" class="btn btn-wide" type="button">Pop-Out TV Window (HDMI / Dual Screen)</button>
+
+      <details class="guide">
+        <summary>Privacy guide: keep notifications off the TV</summary>
+        <ol>
+          <li><strong>Turn on Do Not Disturb</strong> (Android: Quick Settings. iPhone: Control Centre, then Focus).</li>
+          <li><strong>Start mirroring</strong> (Android: Screen Cast. iPhone: Screen Mirroring).</li>
+          <li><strong>Return here and tap Launch Clean TV Stage.</strong> Triple-tap to leave, then stop mirroring before turning Do Not Disturb off.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
+  <div id="fullscreenLight" class="overlay light-overlay hidden" aria-label="Fullscreen light, tap to exit"></div>
+
+  <div id="blackout" class="overlay blackout hidden">
+    <p class="blackout-hint">Torch running · double-tap to unlock</p>
+    <button id="unlockBtn" class="unlock" type="button">Unlock Screen</button>
+  </div>
+
+  <div id="tvStage" class="overlay tv-surface hidden">
+    <canvas id="tvStageCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <div id="tvReceiver" class="overlay tv-surface hidden">
+    <canvas id="tvReceiverCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <video id="castVideo" class="offscreen-video" muted playsinline x-webkit-airplay="allow" aria-hidden="true"></video>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
